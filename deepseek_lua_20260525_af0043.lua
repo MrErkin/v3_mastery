@@ -1,251 +1,212 @@
--- Slap Battles Brick Quest Farmer v2
--- Один скрипт на оба аккаунта, GUI с переключателем ролей
+-- Brick Quest Farmer v3
+-- Запуск: loadstring(game:HttpGet('https://raw.githubusercontent.com/MrErkin/v3_mastery/main/deepseek_lua_20260525_af0043.lua'))()
 
 local plr = game.Players.LocalPlayer
 local uis = game:GetService("UserInputService")
 local rs = game:GetService("RunService")
-local ts = game:GetService("TweenService")
 
 -- ===== GUI =====
 local gui = Instance.new("ScreenGui", plr.PlayerGui)
 local f = Instance.new("Frame", gui)
-f.Size = UDim2.new(0, 220, 0, 200)
+f.Size = UDim2.new(0, 220, 0, 150)
 f.Position = UDim2.new(0.5, -110, 0, 50)
-f.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+f.BackgroundColor3 = Color3.fromRGB(25,25,25)
 f.Active = true
 f.Draggable = true
 
-local title = Instance.new("TextLabel", f)
-title.Size = UDim2.new(1, 0, 0, 30)
-title.Text = "BRICK QUEST FARMER"
-title.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-title.TextColor3 = Color3.fromRGB(255, 255, 255)
-title.Font = Enum.Font.SourceSansBold
-title.TextSize = 13
+local t1 = Instance.new("TextLabel", f)
+t1.Size = UDim2.new(1,0,0,25)
+t1.Text = "BRICK MASTERY FARMER"
+t1.BackgroundColor3 = Color3.fromRGB(40,40,40)
+t1.TextColor3 = Color3.fromRGB(255,255,255)
+t1.Font = Enum.Font.SourceSansBold
+t1.TextSize = 13
 
-local roleLabel = Instance.new("TextLabel", f)
-roleLabel.Size = UDim2.new(1, 0, 0, 20)
-roleLabel.Position = UDim2.new(0, 0, 0, 35)
-roleLabel.Text = "Выбери роль:"
-roleLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
-roleLabel.BackgroundTransparency = 1
-roleLabel.Font = Enum.Font.SourceSans
-roleLabel.TextSize = 12
+local t2 = Instance.new("TextLabel", f)
+t2.Size = UDim2.new(1,0,0,18)
+t2.Position = UDim2.new(0,0,0,28)
+t2.Text = "Ник помогающего:"
+t2.TextColor3 = Color3.fromRGB(200,200,200)
+t2.BackgroundTransparency = 1
+t2.TextSize = 11
 
-local mainBtn = Instance.new("TextButton", f)
-mainBtn.Size = UDim2.new(0.8, 0, 0, 30)
-mainBtn.Position = UDim2.new(0.1, 0, 0, 55)
-mainBtn.Text = "Я ВЫПОЛНЯЮ КВЕСТ"
-mainBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 50)
-mainBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-mainBtn.Font = Enum.Font.SourceSansBold
-mainBtn.TextSize = 12
+local helperBox = Instance.new("TextBox", f)
+helperBox.Size = UDim2.new(0.8,0,0,25)
+helperBox.Position = UDim2.new(0.1,0,0,48)
+helperBox.PlaceholderText = "Введи ник альта"
+helperBox.Text = ""
+helperBox.BackgroundColor3 = Color3.fromRGB(50,50,50)
+helperBox.TextColor3 = Color3.fromRGB(255,255,255)
+helperBox.Font = Enum.Font.SourceSans
+helperBox.TextSize = 12
+
+local startBtn = Instance.new("TextButton", f)
+startBtn.Size = UDim2.new(0.7,0,0,28)
+startBtn.Position = UDim2.new(0.15,0,0,78)
+startBtn.Text = "СТАРТ (основной)"
+startBtn.BackgroundColor3 = Color3.fromRGB(0,150,50)
+startBtn.TextColor3 = Color3.fromRGB(255,255,255)
+startBtn.Font = Enum.Font.SourceSansBold
+startBtn.TextSize = 12
 
 local helpBtn = Instance.new("TextButton", f)
-helpBtn.Size = UDim2.new(0.8, 0, 0, 30)
-helpBtn.Position = UDim2.new(0.1, 0, 0, 90)
-helpBtn.Text = "Я ПОМОГАЮ (АЛЬТ)"
-helpBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
-helpBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+helpBtn.Size = UDim2.new(0.7,0,0,28)
+helpBtn.Position = UDim2.new(0.15,0,0,110)
+helpBtn.Text = "СТАРТ (помощник)"
+helpBtn.BackgroundColor3 = Color3.fromRGB(0,100,200)
+helpBtn.TextColor3 = Color3.fromRGB(255,255,255)
 helpBtn.Font = Enum.Font.SourceSansBold
 helpBtn.TextSize = 12
 
-local statusLabel = Instance.new("TextLabel", f)
-statusLabel.Size = UDim2.new(1, 0, 0, 20)
-statusLabel.Position = UDim2.new(0, 0, 0, 125)
-statusLabel.Text = "Статус: ожидание..."
-statusLabel.TextColor3 = Color3.fromRGB(255, 200, 50)
-statusLabel.BackgroundTransparency = 1
-statusLabel.Font = Enum.Font.SourceSans
-statusLabel.TextSize = 11
-
-local countLabel = Instance.new("TextLabel", f)
-countLabel.Size = UDim2.new(1, 0, 0, 15)
-countLabel.Position = UDim2.new(0, 0, 0, 142)
-countLabel.Text = "Прогресс: 0/1000"
-countLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
-countLabel.BackgroundTransparency = 1
-countLabel.Font = Enum.Font.SourceSans
-countLabel.TextSize = 10
-
-local stopBtn = Instance.new("TextButton", f)
-stopBtn.Size = UDim2.new(0.8, 0, 0, 25)
-stopBtn.Position = UDim2.new(0.1, 0, 0, 162)
-stopBtn.Text = "СТОП"
-stopBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
-stopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-stopBtn.Font = Enum.Font.SourceSansBold
-stopBtn.TextSize = 12
-stopBtn.Visible = false
-
 -- ===== ПЕРЕМЕННЫЕ =====
-local role = nil -- "main" или "help"
+local helperName = ""
 local running = false
-local spamConnection = nil
 local tripCount = 0
-
--- Координаты
-local portalCFrame = CFrame.new(-1210.16235, 329.900879, 3.98652339)
-local farPos = CFrame.new(0, 500, 0) -- Высоко над картой
-local underMainPos = CFrame.new(0, 500, 5) -- Под мейном для альта
+local farY = 800 -- Высота над картой
 
 -- ===== ФУНКЦИИ =====
 local function getChar()
     return plr.Character or plr.CharacterAdded:Wait()
 end
 
-local function getTool()
+local function freezeChar()
     local char = getChar()
-    return char:FindFirstChildOfClass("Tool") or plr.Backpack:FindFirstChildOfClass("Tool")
+    if char then
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.Anchored = true
+            hrp.Velocity = Vector3.zero
+            hrp.RotVelocity = Vector3.zero
+        end
+        -- Отключаем респавн
+        local hum = char:FindFirstChild("Humanoid")
+        if hum then
+            hum.BreakJointsOnDeath = false
+            hum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+            hum.AutoRotate = false
+        end
+    end
+end
+
+local function teleportToY(y)
+    local char = getChar()
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        hrp.CFrame = CFrame.new(0, y, 0)
+    end
 end
 
 local function equipBrick()
+    -- Ищем Brick в инвентаре и экипируем
     for _, v in pairs(plr.Backpack:GetChildren()) do
-        if v:IsA("Tool") and v.Name:lower():find("brick") then
+        if v:IsA("Tool") and string.find(v.Name:lower(), "brick") then
             v.Parent = getChar()
             return v
         end
     end
+    -- Проверяем, уже экипирован
     for _, v in pairs(getChar():GetChildren()) do
-        if v:IsA("Tool") and v.Name:lower():find("brick") then
+        if v:IsA("Tool") and string.find(v.Name:lower(), "brick") then
             return v
         end
     end
-    return nil
 end
 
-local function teleportTo(cf)
-    local char = getChar()
-    local hrp = char:FindFirstChild("HumanoidRootPart")
-    if hrp then
-        hrp.CFrame = cf
+local function useBrickAbility()
+    local tool = equipBrick()
+    if tool then
+        -- Активация способности (клик по экрану / нажатие E)
+        tool:Activate()
+        tripCount += 1
     end
 end
 
-local function useAbility()
-    local tool = getTool()
-    if not tool then
-        tool = equipBrick()
-    end
-    if tool and tool:FindFirstChildOfClass("LocalScript") then
-        local ls = tool:FindFirstChildOfClass("LocalScript")
-        local cl = ls:Clone()
-        ls:Destroy()
-        cl.Parent = tool
-        tripCount = tripCount + 1
-        countLabel.Text = "Прогресс: " .. tripCount .. "/1000"
-    end
+local function getHelper()
+    if helperName == "" then return nil end
+    return game.Players:FindFirstChild(helperName)
 end
 
--- No cooldown спам каждые 5 секунд
-local function spamAbility()
-    while running and role == "main" do
-        local char = getChar()
-        if char and char:FindFirstChild("Humanoid") and char.Humanoid.Health > 0 then
-            useAbility()
-            if tripCount >= 1000 then
-                statusLabel.Text = "Статус: КВЕСТ ВЫПОЛНЕН!"
-                running = false
-                stopBtn.Visible = true
-                mainBtn.Visible = false
-                helpBtn.Visible = false
-                break
+local function getHelperChar()
+    local h = getHelper()
+    return h and h.Character
+end
+
+local function getHelperRoot()
+    local c = getHelperChar()
+    return c and c:FindFirstChild("HumanoidRootPart")
+end
+
+-- ===== ОСНОВНОЙ ЦИКЛ =====
+local function mainLoop()
+    running = true
+    
+    -- 1. Телепорт к порталу через CFrame
+    local portalCF = CFrame.new(-1210.16, 329.9, 3.99)
+    teleportToY(329) -- Сначала на уровень портала
+    task.wait(0.3)
+    getChar().HumanoidRootPart.CFrame = portalCF
+    task.wait(0.5)
+    
+    -- 2. Телепорт на арену (имитация входа)
+    getChar().HumanoidRootPart.CFrame = CFrame.new(-80, 15, 80)
+    task.wait(0.5)
+    
+    -- 3. Взлетаем высоко
+    teleportToY(farY)
+    freezeChar()
+    task.wait(0.3)
+    
+    -- 4. Цикл спама способностью
+    while running do
+        local helperRoot = getHelperRoot()
+        if helperRoot then
+            -- Телепортируем помощника под нас
+            helperRoot.CFrame = CFrame.new(0, farY - 3, 5)
+            if not helperRoot.Anchored then
+                helperRoot.Anchored = true
+                local hhum = getHelperChar():FindFirstChild("Humanoid")
+                if hhum then
+                    hhum:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+                    hhum.AutoRotate = false
+                end
             end
         end
-        task.wait(5) -- Интервал 5 секунд
+        
+        useBrickAbility()
+        task.wait(5)
+        
+        if tripCount >= 1000 then
+            running = false
+            break
+        end
     end
 end
 
--- Роль "выполняю квест"
-local function startMain()
-    role = "main"
+local function helperLoop()
     running = true
-    tripCount = 0
-    countLabel.Text = "Прогресс: 0/1000"
-    statusLabel.Text = "Статус: экипирую Brick..."
+    teleportToY(farY - 3)
+    freezeChar()
     
-    -- 1. Берём перчатку Brick
-    equipBrick()
-    
-    -- 2. Телепортируемся к порталу
-    task.wait(0.5)
-    statusLabel.Text = "Статус: иду к порталу..."
-    teleportTo(portalCFrame)
-    task.wait(1)
-    
-    -- 3. Телепортируемся далеко от острова
-    statusLabel.Text = "Статус: улетаю от острова..."
-    teleportTo(farPos)
-    task.wait(0.5)
-    
-    -- 4. Начинаем спамить способностью раз в 5 секунд
-    statusLabel.Text = "Статус: спамлю кирпичами..."
-    spamConnection = task.spawn(spamAbility)
-end
-
--- Роль "помогаю"
-local function startHelp()
-    role = "help"
-    running = true
-    statusLabel.Text = "Статус: встаю под кирпичи..."
-    
-    task.wait(0.5)
-    teleportTo(underMainPos)
-    statusLabel.Text = "Статус: принимаю кирпичи..."
-    
-    -- Пассивно стоим
-    while running and role == "help" do
-        local char = getChar()
-        if char and char:FindFirstChild("Humanoid") and char.Humanoid.Health <= 0 then
-            task.wait(3)
-            teleportTo(underMainPos)
-        end
+    while running do
+        -- Просто висим и ждём
         task.wait(1)
     end
-end
-
-local function stopAll()
-    running = false
-    role = nil
-    if spamConnection then
-        task.cancel(spamConnection)
-        spamConnection = nil
-    end
-    statusLabel.Text = "Статус: остановлено"
-    mainBtn.Visible = true
-    helpBtn.Visible = true
-    stopBtn.Visible = false
 end
 
 -- ===== КНОПКИ =====
-mainBtn.MouseButton1Click:Connect(function()
-    mainBtn.Visible = false
+startBtn.MouseButton1Click:Connect(function()
+    helperName = helperBox.Text
+    if helperName == "" then
+        warn("Введи ник помогающего!")
+        return
+    end
+    startBtn.Visible = false
     helpBtn.Visible = false
-    stopBtn.Visible = true
-    startMain()
+    mainLoop()
 end)
 
 helpBtn.MouseButton1Click:Connect(function()
-    mainBtn.Visible = false
+    helperLoop()
+    startBtn.Visible = false
     helpBtn.Visible = false
-    stopBtn.Visible = true
-    startHelp()
 end)
-
-stopBtn.MouseButton1Click:Connect(stopAll)
-
--- Обработка смерти/возрождения
-plr.CharacterAdded:Connect(function(char)
-    if running then
-        task.wait(1)
-        if role == "main" then
-            teleportTo(farPos)
-            equipBrick()
-            spamConnection = task.spawn(spamAbility)
-        elseif role == "help" then
-            teleportTo(underMainPos)
-        end
-    end
-end)
-
-statusLabel.Text = "Статус: готов. Выбери роль."
